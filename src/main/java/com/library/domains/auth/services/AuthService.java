@@ -1,15 +1,19 @@
 package com.library.domains.auth.services;
 
-import com.library.domains.role.repository.RoleRepository;
+import com.library.domains.auth.dtos.AuthLoginRequestDto;
 import com.library.domains.role.services.RoleService;
 import com.library.domains.user.UserEntity;
-import com.library.domains.user.dtos.UserRequestDto;
-import com.library.domains.user.repositories.UserRepository;
 import com.library.domains.user.services.UserService;
-import de.mkammerer.argon2.Argon2;
-import de.mkammerer.argon2.Argon2Factory;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.regex.Matcher;
@@ -17,9 +21,15 @@ import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
-public class AuthService {
+public class AuthService implements UserDetailsService {
     private final RoleService roleService;
     private final UserService userService;
+
+    private final PasswordEncoder passwordEncoder;
+
+    @Autowired
+    @Lazy
+    private AuthenticationManager authenticationManager;
 
     @Value("${api.security.token.hashPepper}")
     private String pepper;
@@ -45,24 +55,12 @@ public class AuthService {
     private String hashPassword(String password) {
         String passwordWithPepper = password + this.pepper;
 
-        // Number of iterations used to generate hash
-        final int ITERATIONS = 10;
-        // Memory used to generate hash (64 MB)
-        final int MEMORY = 65536;
-        // Number of threads used to generate hash
-        final int PARALLELISM = 2;
-
-        Argon2 argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
-        char[] passwordChars = passwordWithPepper.toCharArray();
-
-        try {
-            return argon2.hash(ITERATIONS, MEMORY, PARALLELISM, passwordChars);
-        } finally {
-            argon2.wipeArray(passwordChars);
-        }
+        return passwordEncoder.encode(passwordWithPepper);
     }
 
-    public void registerUser(UserEntity entity) {
+    public boolean registerUser(UserEntity entity) {
+        if (userService.findByEmail(entity.getEmail()) != null) return false;
+
         if (validateUser(entity)) {
             entity.setRole(roleService.getRoleEntityByName("CUSTOMER"));
 
@@ -70,7 +68,19 @@ public class AuthService {
 
             userService.save(entity);
         }
+
+        return true;
     }
 
-    public
+    public boolean loginUser(AuthLoginRequestDto dto) {
+        var usernamePassword = new UsernamePasswordAuthenticationToken(dto.email(), dto.password() + this.pepper);
+        var auth = this.authenticationManager.authenticate(usernamePassword);
+
+        return true;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        return userService.findByEmail(username);
+    }
 }

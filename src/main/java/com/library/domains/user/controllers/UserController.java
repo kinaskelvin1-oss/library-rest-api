@@ -14,6 +14,4 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
     private final UserDtoMapper userDtoMapper;
-
-
 }

@@ -6,6 +6,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class LendingService {
     public LendingEntity lendBook(String bookName) {
-
+        return new LendingEntity();
     }
 }
