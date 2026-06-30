@@ -31,7 +31,7 @@ public class AuthService implements UserDetailsService {
     @Lazy
     private AuthenticationManager authenticationManager;
 
-    @Value("${api.security.token.hashPepper}")
+    @Value("${api.security.password.pepper}")
     private String pepper;
 
     private boolean validateUsername(String username) {
