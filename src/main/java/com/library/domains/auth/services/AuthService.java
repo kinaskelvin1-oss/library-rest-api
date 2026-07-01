@@ -4,6 +4,7 @@ import com.library.domains.auth.dtos.AuthLoginRequestDto;
 import com.library.domains.role.services.RoleService;
 import com.library.domains.user.UserEntity;
 import com.library.domains.user.services.UserService;
+import com.library.infrastructure.security.TokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +25,7 @@ import java.util.regex.Pattern;
 public class AuthService implements UserDetailsService {
     private final RoleService roleService;
     private final UserService userService;
+    private final TokenService tokenService;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -72,11 +74,11 @@ public class AuthService implements UserDetailsService {
         return true;
     }
 
-    public boolean loginUser(AuthLoginRequestDto dto) {
+    public String loginUser(AuthLoginRequestDto dto) {
         var usernamePassword = new UsernamePasswordAuthenticationToken(dto.email(), dto.password() + this.pepper);
         var auth = this.authenticationManager.authenticate(usernamePassword);
 
-        return true;
+        return tokenService.generateToken((UserEntity) auth.getPrincipal());
     }
 
     @Override

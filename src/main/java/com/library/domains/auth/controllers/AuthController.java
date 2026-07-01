@@ -1,6 +1,7 @@
 package com.library.domains.auth.controllers;
 
 import com.library.domains.auth.dtos.AuthLoginRequestDto;
+import com.library.domains.auth.dtos.AuthLoginResponseDto;
 import com.library.domains.auth.dtos.AuthRegisterRequestDto;
 import com.library.domains.auth.dtos.mappers.AuthUserMapper;
 import com.library.domains.auth.services.AuthService;
@@ -20,7 +21,6 @@ public class AuthController {
     private final AuthUserMapper authUserMapper;
 
 
-
     @PostMapping("/register")
     public ResponseEntity<String> register(@RequestBody @Valid AuthRegisterRequestDto dto) {
         if (authService.registerUser(authUserMapper.toUser(dto)))
@@ -30,11 +30,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody @Valid AuthLoginRequestDto dto) {
-        if (authService.loginUser(dto))
-            return ResponseEntity.ok("User logged successfully.");
-        else
-            return ResponseEntity.badRequest().build();
+    public ResponseEntity<AuthLoginResponseDto> login(@RequestBody @Valid AuthLoginRequestDto dto) {
+        var token = authService.loginUser(dto);
+        return ResponseEntity.ok(new AuthLoginResponseDto(token));
     }
 
 }

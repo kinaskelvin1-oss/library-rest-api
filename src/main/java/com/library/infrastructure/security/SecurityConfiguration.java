@@ -21,7 +21,7 @@ public class SecurityConfiguration {
     @Bean
     public RoleHierarchy roleHierarchy() {
         return RoleHierarchyImpl.fromHierarchy(
-                "ROLE_ADMIN > ROLE_LIBRARIAN and" +
+                "ROLE_ADMIN > ROLE_LIBRARIAN \n" +
                         "ROLE_LIBRARIAN > ROLE_CUSTOMER"
         );
     }
